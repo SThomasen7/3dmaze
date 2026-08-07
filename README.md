@@ -3,3 +3,13 @@ This is a basic render engine in C++ and OpenGL. It renders a scene and supports
 Assets are loaded, textures, and dynamic lights can be rendered.
 
 The intention of this progress is to eventually create a portfolio maze game. For now however it is a hobby renderer portfolio project.
+
+Currently this supports:
+- Camera navigation controls, WASD for movement, mouse for panning, left control / space to move along the y axis, and left shift to increase the movement speed.
+- Dynamically load scenes and textures using XML.
+- Spotlight rendering.
+- Texture / Normal mapping.
+- Asset loading using Assimp.
+- Event-listener communication system.
+- Entity-Component object creation architecture.
+
