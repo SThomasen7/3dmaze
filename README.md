@@ -21,3 +21,5 @@ cmake --build --buil --target tags
 ```
 
 ![Example Image](assets/example.png "Demo Image")
+
+Note that the textures and assets are not uploaded in this repository.
