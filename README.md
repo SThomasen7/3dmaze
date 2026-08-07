@@ -13,3 +13,11 @@ Currently this supports:
 - Event-listener communication system.
 - Entity-Component object creation architecture.
 
+Build with cmake:
+```
+cmake -S . -B build
+cmake --build build
+cmake --build --buil --target tags 
+```
+
+![Example Image](assets/example.png "Demo Image")
