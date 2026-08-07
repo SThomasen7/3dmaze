@@ -30,7 +30,7 @@ void InputSystem::process(Scene& scene, float dt){
   EntityManager& entity_manager = scene.getEntityManager();
 
   if(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS){
-    move_speed *= 2.0f;
+    move_speed *= 4.0f;
   }
 
   glm::vec3 move(0.0f);
@@ -122,7 +122,7 @@ void InputSystem::keyCallback(GLFWwindow* window, int key, int scancode, int act
     self->dispatcher->dispatch(pause_event);
   }
 
-  if(key == GLFW_KEY_F1){
+  /*if(key == GLFW_KEY_F1){
 
     float current_time = glfwGetTime();
     if(current_time - self->f1_delay < 0.4f){
@@ -138,7 +138,7 @@ void InputSystem::keyCallback(GLFWwindow* window, int key, int scancode, int act
       self->makeFullScreen();
     }
     
-  }
+  }*/
 }
 
 void InputSystem::framebufferSizeCallback(GLFWwindow* window, int width, int height){
