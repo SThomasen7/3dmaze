@@ -17,7 +17,7 @@ Build with cmake:
 ```
 cmake -S . -B build
 cmake --build build
-cmake --build --build --target tags 
+cmake --build build --target tags 
 ```
 
 ![Example Image](assets/example.png "Demo Image")
