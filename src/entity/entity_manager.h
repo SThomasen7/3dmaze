@@ -29,12 +29,17 @@ public:
     private:
       friend EntityManager;
       EntityView(std::vector<Entity>);
+      EntityView(const EntityView& other){
+        this->view_list = other.getViewList();
+      }
+
     public:
 
       iterator begin();
       iterator end();
       const_iterator begin() const;
       const_iterator end() const;
+      inline std::vector<Entity> getViewList() const { return view_list; }
 
     private:
       std::vector<Entity> view_list;
@@ -101,7 +106,7 @@ public:
   
   // get the entity view
   template <typename ...Components>
-  EntityView* createEntityView() {
+  EntityView createEntityView() {
       static_assert(sizeof...(Components) > 0);
       return createEntityViewImpl({ typeid(Components)... });
   }
@@ -111,11 +116,11 @@ public:
     return hasEntityTypeImpl(entity, typeid(Component));
   }
 
-  void destroyEntityView(EntityView** entity_view);
+  //void destroyEntityView(EntityView** entity_view);
 
 private:
 
-  EntityView* createEntityViewImpl(std::initializer_list<std::type_index> types);
+  EntityView createEntityViewImpl(std::initializer_list<std::type_index> types);
   bool hasEntityTypeImpl(const Entity& entity, std::type_index type);
 
   std::vector<Entity> entity_list;

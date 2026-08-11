@@ -25,12 +25,12 @@ void PhysicsSystem::resolve_camera_movements(Scene& scene){
   // Resolve camera movements, in the future check for bounding box collisions
   EntityManager& entity_manager = scene.getEntityManager();
   using EntityView = EntityManager::EntityView;
-  EntityView* eview = entity_manager.createEntityView<
+  EntityView eview = entity_manager.createEntityView<
       CameraComponent, 
       CameraMovementQueueComponent
     >();
 
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     
     CameraMovementQueueComponent& component = entity_manager.getCameraMovementQueue(*entity_ptr);
 
@@ -63,7 +63,6 @@ void PhysicsSystem::resolve_camera_movements(Scene& scene){
     component.movements.clear();
     component.pans.clear();
   }
-  entity_manager.destroyEntityView(&eview);
 }
 
 void PhysicsSystem::rotate_camera_x_y(CameraComponent& camera, float x, float y){

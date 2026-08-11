@@ -45,19 +45,18 @@ void RenderSystem::process(Scene& scene, float dt){
   
   int camera_idx = 0;
   using EntityView = EntityManager::EntityView;
-  EntityView* eview = 
+  EntityView eview = 
     entity_manager.createEntityView<CameraComponent>();
 
   CameraComponent camera_component;
   PositionComponent camera_pos_component;
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     if(camera_idx == scene.active_camera){
       camera_component = entity_manager.getCamera(*entity_ptr);
       camera_pos_component = entity_manager.getPosition(*entity_ptr);
       break;
     }
   }
-  entity_manager.destroyEntityView(&eview);
 
   // Calculate the camera transformation
   //glm::mat4 vp(1.0f);
@@ -95,7 +94,7 @@ void RenderSystem::process(Scene& scene, float dt){
 
   //LOG(LL::Verbose, "Starting render..");
   // Get the entities with mesh components and get the mesh data
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     //LOG(LL::Verbose, "Rendering mesh!");
     RenderComponent render_c = entity_manager.getRender(*entity_ptr);
     ShaderComponent shader_c = entity_manager.getShader(*entity_ptr);
@@ -167,7 +166,6 @@ void RenderSystem::process(Scene& scene, float dt){
       glBindVertexArray(0);
     }
   }
-  entity_manager.destroyEntityView(&eview);
 }
 
 void RenderSystem::shutdown(){
@@ -190,32 +188,31 @@ void RenderSystem::preLoadScene(Scene& scene){
 
   // Create the view
   using EntityView = EntityManager::EntityView;
-  EntityView* eview = 
+  EntityView eview = 
     entity_manager.createEntityView<MeshComponent>();
 
   // Get the entities with mesh components and get the mesh data
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     MeshComponent mesh_component = entity_manager.getMesh(*entity_ptr);
     std::shared_ptr<MeshComponentData> mesh = mesh_manager.get(mesh_component.key);
     RenderComponent render = create_render_component(*mesh);
     entity_manager.addRenderComponent(*entity_ptr, render);
   }
 
-  entity_manager.destroyEntityView(&eview);
 
   // Load the lighting
   eview = entity_manager.createEntityView<LightComponent>();
 
   // Get light entities
   size_t light_count = 0;
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     light_count++;
   }
 
   // Prepare the light data to an opengl layout friendly struct
   LightDataRaw* light_data = new LightDataRaw[MAX_LIGHTS];
   size_t i = 0;
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     LightComponent light_c = entity_manager.getLight(*entity_ptr);
     LightAngleComponent light_angle_c = { 360.0f };
     LightDirectionComponent light_direction_c = { glm::vec3(0.0f, -1.0f, 0.0f) };
@@ -242,7 +239,6 @@ void RenderSystem::preLoadScene(Scene& scene){
     light_data[i].active = 1;
     i++;
   }
-  entity_manager.destroyEntityView(&eview);
 
   // Set the rest of the lights to zeros
   for(size_t j = i; j < MAX_LIGHTS; j++){
@@ -260,7 +256,7 @@ void RenderSystem::preLoadScene(Scene& scene){
   // Load texture data
   eview = 
     entity_manager.createEntityView<TextureComponent>();
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     TextureComponent texture_component = entity_manager.getTexture(*entity_ptr);
     std::shared_ptr<TextureComponentData> texture = scene.texture_manager.get(texture_component.key);
     if(texture->color_id == 0 && texture->color_map != nullptr){
@@ -273,7 +269,6 @@ void RenderSystem::preLoadScene(Scene& scene){
     texture = scene.texture_manager.get(texture_component.key);
     LOG(LL::Verbose, "Loaded textures: ", texture->color_id, " ", texture->normal_id);
   }
-  entity_manager.destroyEntityView(&eview);
 
 }
 
@@ -283,25 +278,23 @@ void RenderSystem::clearScene(Scene& scene){
 
   // Create the view
   using EntityView = EntityManager::EntityView;
-  EntityView* eview = 
+  EntityView eview = 
     entity_manager.createEntityView<RenderComponent>();
 
   // Get the entities with mesh components and get the mesh data
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     RenderComponent component = entity_manager.getRender(*entity_ptr);
     destroy_render_component(component);
   }
-  entity_manager.destroyEntityView(&eview);
 
   // Clean up the textures
   eview = 
     entity_manager.createEntityView<TextureComponent>();
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     TextureComponent texture_component = entity_manager.getTexture(*entity_ptr);
     std::shared_ptr<TextureComponentData> texture = scene.texture_manager.get(texture_component.key);
     clear_texture(*texture);
   }
-  entity_manager.destroyEntityView(&eview);
 }
 
 RenderComponent create_render_component(const MeshComponentData& meshes){

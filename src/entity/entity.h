@@ -9,11 +9,13 @@ class Entity{
 
 public:
 
-  const uint32_t id;
   Entity(const Entity& other);
+  Entity& operator=(const Entity& other);
+  inline uint32_t getId() const { return id; }
 
 private:
 
+  uint32_t id;
   friend EntityManager;
   Entity();
 

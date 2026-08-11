@@ -56,7 +56,7 @@ void InputSystem::process(Scene& scene, float dt){
   }
 
   using EntityView = EntityManager::EntityView;
-  EntityView* eview = entity_manager.createEntityView<
+  EntityView eview = entity_manager.createEntityView<
       CameraComponent, 
       CameraMovementQueueComponent
     >();
@@ -65,7 +65,7 @@ void InputSystem::process(Scene& scene, float dt){
     move = glm::normalize(move)*move_speed;
   }
 
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     
     if(move == glm::vec3(0.0f)){
       continue;
@@ -76,7 +76,6 @@ void InputSystem::process(Scene& scene, float dt){
     component.pans.push_back(glm::vec2(0.0f));
 
   }
-  entity_manager.destroyEntityView(&eview);
 }
 
 void InputSystem::shutdown(){
@@ -170,7 +169,7 @@ void InputSystem::mouseCallback(GLFWwindow* window, double temp_mousex, double t
     return;
   }
   using EntityView = EntityManager::EntityView;
-  EntityView* eview = self->entity_manager->createEntityView<
+  EntityView eview = self->entity_manager->createEntityView<
       CameraComponent, 
       CameraMovementQueueComponent
     >();
@@ -195,7 +194,7 @@ void InputSystem::mouseCallback(GLFWwindow* window, double temp_mousex, double t
   self->mouse_xpos = temp_mousex;
   self->mouse_ypos = temp_mousey;
 
-  for(auto entity_ptr = eview->begin(); entity_ptr != eview->end(); entity_ptr++){
+  for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     
     CameraMovementQueueComponent& component = self->entity_manager->getCameraMovementQueue(*entity_ptr);
     component.movements.push_back(glm::vec3(0.0f));

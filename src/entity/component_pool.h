@@ -13,28 +13,28 @@ public:
   ComponentPool(){ }
 
   inline void add(Entity entity, T component){
-    entity_map[entity.id] = component;
+    entity_map[entity.getId()] = component;
   }
 
   inline void erase(Entity entity){
-    entity_map.erase(entity.id);
+    entity_map.erase(entity.getId());
   }
 
   inline T at(Entity entity) const{
-    return entity_map.at(entity.id);
+    return entity_map.at(entity.getId());
   }
 
   inline T& at(Entity entity){
-    return entity_map.at(entity.id);
+    return entity_map.at(entity.getId());
   }
 
   inline bool contains(Entity entity){
-    return entity_map.find(entity.id) != entity_map.end();
+    return entity_map.find(entity.getId()) != entity_map.end();
   }
 
   // bracket operator
   T & operator[](Entity entity) {
-    return entity_map[entity.id];
+    return entity_map[entity.getId()];
   }
 
   inline void clear(){

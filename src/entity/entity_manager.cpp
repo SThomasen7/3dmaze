@@ -30,9 +30,19 @@ EntityManager::const_iterator EntityManager::end() const{
 void EntityManager::clear(){
   entity_list.clear();
   position_pool.clear();
+  transform_pool.clear();
+  shader_pool.clear();
+  mesh_pool.clear();
+  light_pool.clear();
+  light_direction_pool.clear();
+  light_angle_pool.clear();
+  camera_pool.clear();
+  render_pool.clear();
+  camera_movement_queue_pool.clear();
+  texture_pool.clear();
 }
 
-EntityManager::EntityView* EntityManager::createEntityViewImpl(initializer_list<type_index> types){
+EntityManager::EntityView EntityManager::createEntityViewImpl(initializer_list<type_index> types){
   std::vector<Entity> view_list; 
   for(auto entity : entity_list){
     bool found = true;
@@ -51,8 +61,7 @@ EntityManager::EntityView* EntityManager::createEntityViewImpl(initializer_list<
     }
   }
 
-  EntityManager::EntityView* view_ptr = new EntityManager::EntityView(view_list);
-  return view_ptr;
+  return EntityManager::EntityView(view_list);
 }
 
 bool EntityManager::hasEntityTypeImpl(const Entity& entity, std::type_index type){
@@ -110,12 +119,12 @@ bool EntityManager::hasEntityTypeImpl(const Entity& entity, std::type_index type
   return true;
 }
 
-void EntityManager::destroyEntityView(EntityManager::EntityView** entity_view){
+/*void EntityManager::destroyEntityView(EntityManager::EntityView** entity_view){
   if(*entity_view){
     delete *entity_view;
   }
   *entity_view = nullptr;
-}
+}*/
 
 
 EntityManager::EntityView::EntityView(std::vector<Entity> entity_list) : view_list(entity_list){ }
