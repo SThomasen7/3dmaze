@@ -6,8 +6,14 @@
 #include <vector>
 #include "entity.h"
 
+class IComponentPool {
+public:
+    virtual ~IComponentPool() = default;
+    virtual void clear() = 0;
+};
+
 template <typename T>
-class ComponentPool{
+class ComponentPool : public IComponentPool{
 
 public:
   ComponentPool(){ }
@@ -37,7 +43,7 @@ public:
     return entity_map[entity.getId()];
   }
 
-  inline void clear(){
+  inline void clear() override{
     entity_map.clear();
   }
 

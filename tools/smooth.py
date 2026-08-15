@@ -1,4 +1,5 @@
 #!/bin/python3
+"""Deprecated. I used this to plot camera lookat vector for debugging"""
 
 import matplotlib.pyplot as plt
 import mpl_toolkits.mplot3d

@@ -117,7 +117,7 @@ void SceneLoader::load(Scene& scene, std::string filename){
     data->normal_id = 0;
     scene.texture_manager.load(key, data);
   }
-  entity_manager.addTextureComponent(entity, { key });
+  entity_manager.addComponent<TextureComponent>(entity, { key });
   scene.default_texture = &entity;
 
 }
@@ -224,7 +224,7 @@ void create_camera_component(Scene& scene, Entity entity, xmlNodePtr& node){
     type = CameraProjection::Orthographic;
   }
 
-  entity_manager.addCameraComponent(entity,
+  entity_manager.addComponent<CameraComponent>(entity,
       {
         up, lookat, glm::cross(up, lookat),
         type,
@@ -243,13 +243,13 @@ void create_camera_component(Scene& scene, Entity entity, xmlNodePtr& node){
   LOG(LL::Verbose, "up: (", up.x, " ", up.y, " ", up.z, ")");
   LOG(LL::Verbose, "pitch, yaw, roll: (", pitch, " ", yaw, " ", roll, ")");
 
-  entity_manager.addPositionComponent(entity,
+  entity_manager.addComponent<PositionComponent>(entity,
       {
         position
       }
   );
 
-  entity_manager.addCameraMovementQueueComponent(entity, {});
+  entity_manager.addComponent<CameraMovementQueueComponent>(entity, {});
 
   // Free the attribute values
   xmlFree(fov_cstr);
@@ -284,7 +284,7 @@ void create_light_component(Scene& scene, Entity entity, xmlNodePtr& node){
   }
 
   if(has_direction){
-    entity_manager.addLightDirectionComponent(entity,
+    entity_manager.addComponent<LightDirectionComponent>(entity,
         {
           direction 
         }
@@ -292,7 +292,7 @@ void create_light_component(Scene& scene, Entity entity, xmlNodePtr& node){
   }
 
   if(has_position){
-    entity_manager.addPositionComponent(entity,
+    entity_manager.addComponent<PositionComponent>(entity,
         {
           position 
         }
@@ -316,7 +316,7 @@ void create_light_component(Scene& scene, Entity entity, xmlNodePtr& node){
   if(angle_cstr != NULL){
     std::string angle_str(reinterpret_cast<const char*>(angle_cstr));
     angle = std::stof(angle_str);
-    entity_manager.addLightAngleComponent(entity,
+    entity_manager.addComponent<LightAngleComponent>(entity,
         {
           angle
         }
@@ -324,7 +324,7 @@ void create_light_component(Scene& scene, Entity entity, xmlNodePtr& node){
   }
 
   LightAttenuationType type = LightAttenuationType::Constant;
-  if(att_cstr != nullptr){
+  if(att_t_cstr != nullptr){
     att_t = std::string(reinterpret_cast<const char*>(att_t_cstr));
     if(att_t == "constant"){
       type = LightAttenuationType::Constant;
@@ -337,7 +337,7 @@ void create_light_component(Scene& scene, Entity entity, xmlNodePtr& node){
     }
   }
 
-  entity_manager.addLightComponent(entity,
+  entity_manager.addComponent<LightComponent>(entity,
       {
         color,
         attenuation,
@@ -383,7 +383,7 @@ void create_transform_component(Scene& scene, Entity entity, xmlNodePtr& node){
     }
     
     glm::mat4 transform(col1, col2, col3, col4);
-    entity_manager.addTransformComponent(entity, {transform});
+    entity_manager.addComponent<TransformComponent>(entity, {transform});
   }
   else{
 
@@ -426,7 +426,7 @@ void create_transform_component(Scene& scene, Entity entity, xmlNodePtr& node){
     if(has_scale){
       transform = glm::scale(transform, scale);
     }
-    entity_manager.addTransformComponent(entity, {transform});
+    entity_manager.addComponent<TransformComponent>(entity, {transform});
   }
 }
 
@@ -439,7 +439,7 @@ void create_mesh_component(Scene& scene, Entity entity, xmlNodePtr& node){
     std::shared_ptr<MeshComponentData> data = MeshLoader::load(filename);
     scene.mesh_manager.load(filename, data);
   }
-  entity_manager.addMeshComponent(entity, { filename });
+  entity_manager.addComponent<MeshComponent>(entity, { filename });
 }
 
 void create_shader_component(Scene& scene, Entity entity, xmlNodePtr& node){
@@ -460,7 +460,7 @@ void create_shader_component(Scene& scene, Entity entity, xmlNodePtr& node){
     std::shared_ptr<ShaderComponentData> data = ShaderLoader::load(vertex_str, fragment_str);
     scene.shader_manager.load(key, data);
   }
-  entity_manager.addShaderComponent(entity, { key });
+  entity_manager.addComponent<ShaderComponent>(entity, { key });
 }
 
 
@@ -494,7 +494,7 @@ void create_texture_component(Scene& scene, Entity entity, xmlNodePtr& node){
     data->normal_id = 0;
     scene.texture_manager.load(key, data);
   }
-  entity_manager.addTextureComponent(entity, { key });
+  entity_manager.addComponent<TextureComponent>(entity, { key });
 }
 
 glm::vec3 load_vec3(xmlNodePtr& node){

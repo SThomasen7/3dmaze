@@ -13,7 +13,9 @@ public:
   virtual void process(Scene& scene, float dt) = 0;
   virtual void shutdown() = 0;
 
-  EventDispatcher* dispatcher;
+  virtual ~System() = default;
+
+  EventDispatcher* dispatcher = nullptr;
 
 };
 

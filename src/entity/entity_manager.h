@@ -4,7 +4,12 @@
 #include <vector>
 #include <initializer_list>
 #include <typeindex>
+#include <map>
+#include <exception>
+#include <memory>
+#include "entity.h"
 #include "component_pool.h"
+
 #include "position_component.h"
 #include "transform_component.h"
 #include "shader_component.h"
@@ -46,55 +51,43 @@ public:
 
   };
 
-
   EntityManager();
 
   Entity createEntity();
 
-  // Specific Component functions
-  void addPositionComponent(const Entity& entity, PositionComponent position);
-  PositionComponent& getPosition(Entity& entity);
-  PositionComponent getPosition(const Entity& entity) const;
+  template <typename T>
+  void addComponent(const Entity& entity, T component){
+    std::type_index key(typeid(T));
+    // Check if this component is in the pool
+    if (component_pools.find(key) == component_pools.end()) {
+      component_pools[key] = std::make_shared<ComponentPool<T>>();
+    }
 
-  void addTransformComponent(const Entity& entity, TransformComponent transform);
-  TransformComponent& getTransform(Entity& entity);
-  TransformComponent getTransform(const Entity& entity) const;
+    // Add the component to the pool
+    (*dynamic_cast<ComponentPool<T>*>(component_pools.at(key).get()))[entity] = component;
+  }
 
-  void addShaderComponent(const Entity& entity, ShaderComponent shader);
-  ShaderComponent& getShader(Entity& entity);
-  ShaderComponent getShader(const Entity& entity) const;
+  template <typename T>
+  T& getComponent(const Entity& entity){
+    std::type_index key(typeid(T));
+    // Check if this component pool has been created
+    if (component_pools.find(key) == component_pools.end()) {
+      throw std::runtime_error("Component pool has not been created");
+    }
 
-  void addMeshComponent(const Entity& entity, MeshComponent mesh);
-  MeshComponent& getMesh(Entity& entity);
-  MeshComponent getMesh(const Entity& entity) const;
+    return dynamic_cast<ComponentPool<T>*>(component_pools.at(key).get())->at(entity);
+  }
 
-  void addLightComponent(const Entity& entity, LightComponent light);
-  LightComponent& getLight(Entity& entity);
-  LightComponent getLight(const Entity& entity) const;
+  template <typename T>
+  T getComponent(const Entity& entity) const{
+    std::type_index key(typeid(T));
+    // Check if this component pool has been created
+    if (component_pools.find(key) == component_pools.end()) {
+      throw std::runtime_error("Component pool has not been created");
+    }
 
-  void addLightDirectionComponent(const Entity& entity, LightDirectionComponent light_direction);
-  LightDirectionComponent& getLightDirection(Entity& entity);
-  LightDirectionComponent getLightDirection(const Entity& entity) const;
-
-  void addLightAngleComponent(const Entity& entity, LightAngleComponent light_angle);
-  LightAngleComponent& getLightAngle(Entity& entity);
-  LightAngleComponent getLightAngle(const Entity& entity) const;
-
-  void addCameraComponent(const Entity& entity, CameraComponent camera);
-  CameraComponent& getCamera(Entity& entity);
-  CameraComponent getCamera(const Entity& entity) const;
-
-  void addRenderComponent(const Entity& entity, RenderComponent render);
-  RenderComponent& getRender(Entity& entity);
-  RenderComponent getRender(const Entity& entity) const;
-
-  void addCameraMovementQueueComponent(const Entity& entity, CameraMovementQueueComponent cqueue);
-  CameraMovementQueueComponent& getCameraMovementQueue(Entity& entity);
-  CameraMovementQueueComponent getCameraMovementQueue(const Entity& entity) const;
-
-  void addTextureComponent(const Entity& entity, TextureComponent texture);
-  TextureComponent& getTexture(Entity& entity);
-  TextureComponent getTexture(const Entity& entity) const;
+    return dynamic_cast<ComponentPool<T>*>(component_pools.at(key).get())->at(entity);
+  }
 
   // Iterator functions
   iterator begin();
@@ -107,35 +100,30 @@ public:
   // get the entity view
   template <typename ...Components>
   EntityView createEntityView() {
-      static_assert(sizeof...(Components) > 0);
-      return createEntityViewImpl({ typeid(Components)... });
+    static_assert(sizeof...(Components) > 0);
+
+    std::vector<Entity> view_list; 
+    for(auto entity : entity_list){
+      if((hasEntityType<Components>(entity) && ...)){
+        view_list.push_back(entity);
+      }
+    }
+
+    return EntityManager::EntityView(view_list);
   }
 
-  template <typename Component>
+
+  template <typename T>
   bool hasEntityType(const Entity& entity){
-    return hasEntityTypeImpl(entity, typeid(Component));
+    std::type_index key = std::type_index(typeid(T));
+    return dynamic_cast<ComponentPool<T>*>(component_pools.at(key).get())->contains(entity);
   }
 
-  //void destroyEntityView(EntityView** entity_view);
 
 private:
 
-  EntityView createEntityViewImpl(std::initializer_list<std::type_index> types);
-  bool hasEntityTypeImpl(const Entity& entity, std::type_index type);
-
   std::vector<Entity> entity_list;
-  ComponentPool<PositionComponent> position_pool;
-  ComponentPool<TransformComponent> transform_pool;
-  ComponentPool<ShaderComponent> shader_pool;
-  ComponentPool<MeshComponent> mesh_pool;
-  ComponentPool<LightComponent> light_pool;
-  ComponentPool<LightDirectionComponent> light_direction_pool;
-  ComponentPool<LightAngleComponent> light_angle_pool;
-  ComponentPool<CameraComponent> camera_pool;
-  ComponentPool<RenderComponent> render_pool;
-  ComponentPool<CameraMovementQueueComponent> camera_movement_queue_pool;
-  ComponentPool<TextureComponent> texture_pool;
-
+  std::map<std::type_index, std::shared_ptr<IComponentPool>> component_pools;
 };
 
 #endif

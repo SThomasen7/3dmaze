@@ -27,16 +27,3 @@ add_executable(test src/test.cpp)
 target_link_libraries(maze PRIVATE MazeLib)
 target_link_libraries(test PRIVATE MazeLib MazeTestLib)
 
-# Create the test executable
-# add_executable(run_tests test/main.cpp)
-# target_link_libraries(run_tests PRIVATE 
-# SpectrumRendererLibrary 
-# TestHarness 
-# TestLibrary 
-# CameraTest
-# LightTest
-# TransformTest
-# MeshTest
-# ShaderTest
-# )
-

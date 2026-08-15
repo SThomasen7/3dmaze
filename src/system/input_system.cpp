@@ -1,4 +1,5 @@
 #include "input_system.h"
+#include <glm/glm.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec2.hpp>
 
@@ -71,7 +72,8 @@ void InputSystem::process(Scene& scene, float dt){
       continue;
     }
 
-    CameraMovementQueueComponent& component = entity_manager.getCameraMovementQueue(*entity_ptr);
+    CameraMovementQueueComponent& component = 
+        entity_manager.getComponent<CameraMovementQueueComponent>(*entity_ptr);
     component.movements.push_back(move);
     component.pans.push_back(glm::vec2(0.0f));
 
@@ -121,6 +123,7 @@ void InputSystem::keyCallback(GLFWwindow* window, int key, int scancode, int act
     self->dispatcher->dispatch(pause_event);
   }
 
+  // FIXME figure out why this looks bad
   /*if(key == GLFW_KEY_F1){
 
     float current_time = glfwGetTime();
@@ -196,7 +199,8 @@ void InputSystem::mouseCallback(GLFWwindow* window, double temp_mousex, double t
 
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     
-    CameraMovementQueueComponent& component = self->entity_manager->getCameraMovementQueue(*entity_ptr);
+    CameraMovementQueueComponent& component = 
+        self->entity_manager->getComponent<CameraMovementQueueComponent>(*entity_ptr);
     component.movements.push_back(glm::vec3(0.0f));
     component.pans.push_back(glm::vec2(delta_x, delta_y)*mouse_speed);
   }

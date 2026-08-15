@@ -32,15 +32,15 @@ void PhysicsSystem::resolve_camera_movements(Scene& scene){
 
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     
-    CameraMovementQueueComponent& component = entity_manager.getCameraMovementQueue(*entity_ptr);
+    CameraMovementQueueComponent& component = entity_manager.getComponent<CameraMovementQueueComponent>(*entity_ptr);
 
     if(component.movements.size() == 0){
       continue;
     }
 
     for(size_t i = 0; i < component.movements.size(); i++){
-      CameraComponent& camera_component = entity_manager.getCamera(*entity_ptr);
-      PositionComponent& pos_component = entity_manager.getPosition(*entity_ptr);
+      CameraComponent& camera_component = entity_manager.getComponent<CameraComponent>(*entity_ptr);
+      PositionComponent& pos_component = entity_manager.getComponent<PositionComponent>(*entity_ptr);
 
       rotate_camera_x_y(camera_component, component.pans[i].x, 
           component.pans[i].y);

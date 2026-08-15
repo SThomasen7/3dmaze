@@ -48,17 +48,22 @@ MAKE_TEST(PositionComponentTest){
 
   Entity entity1 = entity_manager.createEntity();
   uint32_t first_id = entity1.getId();
-  entity_manager.addPositionComponent(entity1, { glm::vec3(static_cast<float>(first_id)) });
+  entity_manager.addComponent<PositionComponent>(entity1, 
+      { glm::vec3(static_cast<float>(first_id)) });
+
   Entity entity2 = entity_manager.createEntity();
-  entity_manager.addPositionComponent(entity2, { glm::vec3(static_cast<float>(first_id+1)) });
+  entity_manager.addComponent<PositionComponent>(entity2, 
+      { glm::vec3(static_cast<float>(first_id+1)) });
+
   Entity entity3 = entity_manager.createEntity();
-  entity_manager.addPositionComponent(entity3, { glm::vec3(static_cast<float>(first_id+2)) });
+  entity_manager.addComponent<PositionComponent>(entity3, 
+      { glm::vec3(static_cast<float>(first_id+2)) });
 
   uint32_t idx = 0;
   for(auto it : entity_manager){
     CHECK_EQ(it.getId(), idx+first_id);
 
-    PositionComponent position = entity_manager.getPosition(it);
+    PositionComponent position = entity_manager.getComponent<PositionComponent>(it);
     float pos = position.position.x;
     CHECK_EQ(pos, idx+first_id);
 
@@ -77,8 +82,10 @@ MAKE_TEST(ViewListTest){
   Entity entity4 = entity_manager.createEntity();
   uint32_t first_id = entity1.getId();
 
-  entity_manager.addPositionComponent(entity2, { glm::vec3(static_cast<float>(first_id+1)) });
-  entity_manager.addPositionComponent(entity4, { glm::vec3(static_cast<float>(first_id+2)) });
+  entity_manager.addComponent<PositionComponent>(entity2, 
+      { glm::vec3(static_cast<float>(first_id+1)) });
+  entity_manager.addComponent<PositionComponent>(entity2, 
+      { glm::vec3(static_cast<float>(first_id+2)) });
   
   // Create the view
   using EntityView = EntityManager::EntityView;
@@ -110,74 +117,74 @@ MAKE_TEST(EntityTypesTest){
   Entity entity_camera = entity_manager.createEntity();
   Entity entity_render = entity_manager.createEntity();
 
-  entity_manager.addPositionComponent(entity_position, {});
-  entity_manager.addTransformComponent(entity_transform, {});
-  entity_manager.addShaderComponent(entity_shader, {});
-  entity_manager.addMeshComponent(entity_mesh, {});
-  entity_manager.addLightComponent(entity_light, {});
-  entity_manager.addLightDirectionComponent(entity_light_direction, {});
-  entity_manager.addLightAngleComponent(entity_light_angle, {});
-  entity_manager.addCameraComponent(entity_camera, {});
-  entity_manager.addRenderComponent(entity_render, {});
+  entity_manager.addComponent<PositionComponent>(entity_position, {});
+  entity_manager.addComponent<TransformComponent>(entity_transform, {});
+  entity_manager.addComponent<ShaderComponent>(entity_shader, {});
+  entity_manager.addComponent<MeshComponent>(entity_mesh, {});
+  entity_manager.addComponent<LightComponent>(entity_light, {});
+  entity_manager.addComponent<LightDirectionComponent>(entity_light_direction, {});
+  entity_manager.addComponent<LightAngleComponent>(entity_light_angle, {});
+  entity_manager.addComponent<CameraComponent>(entity_camera, {});
+  entity_manager.addComponent<RenderComponent>(entity_render, {});
 
   try{
-    entity_manager.getPosition(entity_position);
+    entity_manager.getComponent<PositionComponent>(entity_position);
   } catch(...){
     LOG << "Failed to get position entity." << std::endl;
     CHECK_TRUE(false);
   }
 
   try{
-    entity_manager.getTransform(entity_transform);
+    entity_manager.getComponent<TransformComponent>(entity_transform);
   } catch(...){
     LOG << "Failed to get transform entity." << std::endl;
     CHECK_TRUE(false);
   }
 
   try{
-    entity_manager.getShader(entity_shader);
+    entity_manager.getComponent<ShaderComponent>(entity_shader);
   } catch(...){
     LOG << "Failed to get shader entity." << std::endl;
     CHECK_TRUE(false);
   }
 
   try{
-    entity_manager.getMesh(entity_mesh);
+    entity_manager.getComponent<MeshComponent>(entity_mesh);
   } catch(...){
     LOG << "Failed to get mesh entity." << std::endl;
     CHECK_TRUE(false);
   }
 
   try{
-    entity_manager.getLight(entity_light);
+    entity_manager.getComponent<LightComponent>(entity_light);
   } catch(...){
     LOG << "Failed to get light entity." << std::endl;
     CHECK_TRUE(false);
   }
 
   try{
-    entity_manager.getLightAngle(entity_light_angle);
+    entity_manager.getComponent<LightAngleComponent>(entity_light_angle);
   } catch(...){
     LOG << "Failed to get light angle entity." << std::endl;
     CHECK_TRUE(false);
   }
 
   try{
-    entity_manager.getLightDirection(entity_light_direction);
+    entity_manager.getComponent<LightDirectionComponent>(entity_light_direction);
   } catch(...){
     LOG << "Failed to get light direction entity." << std::endl;
     CHECK_TRUE(false);
   }
 
   try{
-    entity_manager.getCamera(entity_camera);
+    entity_manager.getComponent<CameraComponent>(entity_camera);
   } catch(...){
     LOG << "Failed to get camera entity." << std::endl;
     CHECK_TRUE(false);
   }
 
   try{
-    entity_manager.getRender(entity_render);
+    entity_manager.getComponent<RenderComponent>(entity_render);
   } catch(...){
     LOG << "Failed to get render entity." << std::endl;
     CHECK_TRUE(false);
@@ -193,15 +200,15 @@ MAKE_TEST(EntityTypesTest2){
   Entity entity = entity_manager.createEntity();
   Entity entity2 = entity_manager.createEntity();
 
-  entity_manager.addPositionComponent(entity, {});
-  entity_manager.addTransformComponent(entity, {});
-  entity_manager.addShaderComponent(entity, {});
-  entity_manager.addMeshComponent(entity, {});
-  entity_manager.addLightComponent(entity, {});
-  entity_manager.addLightDirectionComponent(entity, {});
-  entity_manager.addLightAngleComponent(entity, {});
-  entity_manager.addCameraComponent(entity, {});
-  entity_manager.addRenderComponent(entity, {});
+  entity_manager.addComponent<PositionComponent>(entity, {});
+  entity_manager.addComponent<TransformComponent>(entity, {});
+  entity_manager.addComponent<ShaderComponent>(entity, {});
+  entity_manager.addComponent<MeshComponent>(entity, {});
+  entity_manager.addComponent<LightComponent>(entity, {});
+  entity_manager.addComponent<LightDirectionComponent>(entity, {});
+  entity_manager.addComponent<LightAngleComponent>(entity, {});
+  entity_manager.addComponent<CameraComponent>(entity, {});
+  entity_manager.addComponent<RenderComponent>(entity, {});
 
   // Check position component
   using EntityView = EntityManager::EntityView;
@@ -285,15 +292,15 @@ MAKE_TEST(EntityTypesTest3){
   entity_manager.clear();
   Entity entity = entity_manager.createEntity();
 
-  entity_manager.addPositionComponent(entity, {});
-  entity_manager.addTransformComponent(entity, {});
-  entity_manager.addShaderComponent(entity, {});
-  entity_manager.addMeshComponent(entity, {});
-  entity_manager.addLightComponent(entity, {});
-  entity_manager.addLightDirectionComponent(entity, {});
-  entity_manager.addLightAngleComponent(entity, {});
-  entity_manager.addCameraComponent(entity, {});
-  entity_manager.addRenderComponent(entity, {});
+  entity_manager.addComponent<PositionComponent>(entity, {});
+  entity_manager.addComponent<TransformComponent>(entity, {});
+  entity_manager.addComponent<ShaderComponent>(entity, {});
+  entity_manager.addComponent<MeshComponent>(entity, {});
+  entity_manager.addComponent<LightComponent>(entity, {});
+  entity_manager.addComponent<LightDirectionComponent>(entity, {});
+  entity_manager.addComponent<LightAngleComponent>(entity, {});
+  entity_manager.addComponent<CameraComponent>(entity, {});
+  entity_manager.addComponent<RenderComponent>(entity, {});
 
   // Check position component
   using EntityView = EntityManager::EntityView;

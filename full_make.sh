@@ -10,4 +10,3 @@ cmake --build build
 cmake --build build --target tags
 cp build/test .
 cp build/maze .
-

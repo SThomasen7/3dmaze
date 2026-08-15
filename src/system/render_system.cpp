@@ -52,8 +52,8 @@ void RenderSystem::process(Scene& scene, float dt){
   PositionComponent camera_pos_component;
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     if(camera_idx == scene.active_camera){
-      camera_component = entity_manager.getCamera(*entity_ptr);
-      camera_pos_component = entity_manager.getPosition(*entity_ptr);
+      camera_component = entity_manager.getComponent<CameraComponent>(*entity_ptr);
+      camera_pos_component = entity_manager.getComponent<PositionComponent>(*entity_ptr);
       break;
     }
   }
@@ -96,9 +96,9 @@ void RenderSystem::process(Scene& scene, float dt){
   // Get the entities with mesh components and get the mesh data
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
     //LOG(LL::Verbose, "Rendering mesh!");
-    RenderComponent render_c = entity_manager.getRender(*entity_ptr);
-    ShaderComponent shader_c = entity_manager.getShader(*entity_ptr);
-    TransformComponent transform_c = entity_manager.getTransform(*entity_ptr);
+    RenderComponent render_c = entity_manager.getComponent<RenderComponent>(*entity_ptr);
+    ShaderComponent shader_c = entity_manager.getComponent<ShaderComponent>(*entity_ptr);
+    TransformComponent transform_c = entity_manager.getComponent<TransformComponent>(*entity_ptr);
 
     // set the shader
     GLuint program = scene.shader_manager.get(shader_c.key)->program;
@@ -136,7 +136,7 @@ void RenderSystem::process(Scene& scene, float dt){
     GLuint tex_color_id = 0;
     GLuint tex_normal_id = 0;
     if(entity_manager.hasEntityType<TextureComponent>(*entity_ptr)){
-      TextureComponent component = entity_manager.getTexture(*entity_ptr);
+      TextureComponent component = entity_manager.getComponent<TextureComponent>(*entity_ptr);
       std::shared_ptr<TextureComponentData> tex_data = scene.texture_manager.get(component.key);
       tex_color_id = tex_data->color_id;
       tex_normal_id = tex_data->normal_id;
@@ -193,10 +193,10 @@ void RenderSystem::preLoadScene(Scene& scene){
 
   // Get the entities with mesh components and get the mesh data
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
-    MeshComponent mesh_component = entity_manager.getMesh(*entity_ptr);
+    MeshComponent mesh_component = entity_manager.getComponent<MeshComponent>(*entity_ptr);
     std::shared_ptr<MeshComponentData> mesh = mesh_manager.get(mesh_component.key);
     RenderComponent render = create_render_component(*mesh);
-    entity_manager.addRenderComponent(*entity_ptr, render);
+    entity_manager.addComponent<RenderComponent>(*entity_ptr, render);
   }
 
 
@@ -213,21 +213,21 @@ void RenderSystem::preLoadScene(Scene& scene){
   LightDataRaw* light_data = new LightDataRaw[MAX_LIGHTS];
   size_t i = 0;
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
-    LightComponent light_c = entity_manager.getLight(*entity_ptr);
+    LightComponent light_c = entity_manager.getComponent<LightComponent>(*entity_ptr);
     LightAngleComponent light_angle_c = { 360.0f };
     LightDirectionComponent light_direction_c = { glm::vec3(0.0f, -1.0f, 0.0f) };
     glm::vec3 position(0.0f);
 
     if(entity_manager.hasEntityType<LightAngleComponent>(*entity_ptr)){
-      light_angle_c = entity_manager.getLightAngle(*entity_ptr);
+      light_angle_c = entity_manager.getComponent<LightAngleComponent>(*entity_ptr);
     }
 
     if(entity_manager.hasEntityType<LightDirectionComponent>(*entity_ptr)){
-      light_direction_c = entity_manager.getLightDirection(*entity_ptr);
+      light_direction_c = entity_manager.getComponent<LightDirectionComponent>(*entity_ptr);
     }
 
     if(entity_manager.hasEntityType<PositionComponent>(*entity_ptr)){
-      position = entity_manager.getPosition(*entity_ptr).position;
+      position = entity_manager.getComponent<PositionComponent>(*entity_ptr).position;
     }
 
     light_data[i].position = position;
@@ -257,7 +257,7 @@ void RenderSystem::preLoadScene(Scene& scene){
   eview = 
     entity_manager.createEntityView<TextureComponent>();
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
-    TextureComponent texture_component = entity_manager.getTexture(*entity_ptr);
+    TextureComponent texture_component = entity_manager.getComponent<TextureComponent>(*entity_ptr);
     std::shared_ptr<TextureComponentData> texture = scene.texture_manager.get(texture_component.key);
     if(texture->color_id == 0 && texture->color_map != nullptr){
       texture->color_id = load_texture(texture->color_map);
@@ -283,7 +283,7 @@ void RenderSystem::clearScene(Scene& scene){
 
   // Get the entities with mesh components and get the mesh data
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
-    RenderComponent component = entity_manager.getRender(*entity_ptr);
+    RenderComponent component = entity_manager.getComponent<RenderComponent>(*entity_ptr);
     destroy_render_component(component);
   }
 
@@ -291,7 +291,7 @@ void RenderSystem::clearScene(Scene& scene){
   eview = 
     entity_manager.createEntityView<TextureComponent>();
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
-    TextureComponent texture_component = entity_manager.getTexture(*entity_ptr);
+    TextureComponent texture_component = entity_manager.getComponent<TextureComponent>(*entity_ptr);
     std::shared_ptr<TextureComponentData> texture = scene.texture_manager.get(texture_component.key);
     clear_texture(*texture);
   }
@@ -440,7 +440,7 @@ RenderComponent create_render_component(const MeshComponentData& meshes){
 }
 
 void destroy_render_component(RenderComponent& render){
-  glDeleteBuffers(render.mesh_count, render.VAO);
+  glDeleteVertexArrays(render.mesh_count, render.VAO);
   CHECK_OGL_ERROR();
   glDeleteBuffers(render.mesh_count, render.VBO);
   CHECK_OGL_ERROR();

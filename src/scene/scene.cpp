@@ -31,7 +31,7 @@ void Scene::handleScreenResizeEvent(const ResizeScreenEvent &event){
     entity_manager.createEntityView<CameraComponent>();
 
   for(auto entity_ptr = eview.begin(); entity_ptr != eview.end(); entity_ptr++){
-    CameraComponent& component = entity_manager.getCamera(*entity_ptr);
+    CameraComponent& component = entity_manager.getComponent<CameraComponent>(*entity_ptr);
     component.buffer_x = event.buffer_x;
     component.buffer_y = event.buffer_y;
   }
