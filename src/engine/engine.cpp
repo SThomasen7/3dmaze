@@ -18,7 +18,7 @@ void Engine::execute(){
   float start_time = glfwGetTime();
   float previous_time = glfwGetTime();
   float accumulator = 0.0f;
-  float FRAME_RATE = 1.0f/60.0f;
+  float FRAME_RATE = 1.0f/120.0f;
 
   while(!settings.should_close){
     window_manager.pollEvents(settings);
@@ -28,21 +28,21 @@ void Engine::execute(){
     float delta_time = current_time - previous_time;
     previous_time = current_time;
 
-    window_manager.preRender();
     accumulator += delta_time;
 
     if(accumulator >= FRAME_RATE){
+      window_manager.preRender();
 
       if(!settings.is_paused){
-        input_system.process(scene, delta_time);
-        physics_system.process(scene, accumulator);
+        input_system.process(scene, FRAME_RATE);
+        physics_system.process(scene, FRAME_RATE);
       }
 
-      render_system.process(scene, accumulator);
-      accumulator = 0.0f;
+      render_system.process(scene, FRAME_RATE);
+      accumulator -= FRAME_RATE;
+      window_manager.postRender();
     }
 
-    window_manager.postRender();
   }
 }
 

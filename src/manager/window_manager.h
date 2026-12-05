@@ -31,6 +31,8 @@ public:
 private:
   //void handleScreenResizeEvent(const ResizeScreenEvent &event);
   int buffer_width, buffer_height;
+  int windowed_x, windowed_y;
+  int windowed_width, windowed_height;
 };
 
 #endif

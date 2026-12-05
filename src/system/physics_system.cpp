@@ -55,8 +55,8 @@ void PhysicsSystem::resolve_camera_movements(Scene& scene){
       glm::vec3 displace = glm::mat3(camera_component.right, camera_component.up,
             camera_component.lookat) * component.movements[i];
       pos_component.position += displace;
-      LOG(LL::Verbose, "Moving camera delta: (", displace.x, " ", displace.y,
-          " ", displace.z, ")");
+      /*LOG(LL::Verbose, "Moving camera delta: (", displace.x, " ", displace.y,
+          " ", displace.z, ")");*/
     }
 
     // Clear out the requested movements

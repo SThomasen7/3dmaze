@@ -15,6 +15,11 @@ void InputSystem::init(EventDispatcher* dispatcher){
   this->dispatcher = dispatcher;
   LOG(LL::Info, "Initializing Input System.");
   glfwSetWindowUserPointer(window_manager->getWindow(), this);
+
+  if(glfwRawMouseMotionSupported()){
+    glfwSetInputMode(window_manager->getWindow(), GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+  }
+
   holdCursor();
   glfwSetKeyCallback(window_manager->getWindow(), InputSystem::keyCallback);
   glfwGetCursorPos(window_manager->getWindow(), &mouse_xpos, &mouse_ypos);
@@ -26,12 +31,12 @@ void InputSystem::init(EventDispatcher* dispatcher){
 }
 
 void InputSystem::process(Scene& scene, float dt){
-  float move_speed = 8.0f * dt;
+  float move_speed = 16.0f * dt;
   GLFWwindow* window = window_manager->getWindow();
   EntityManager& entity_manager = scene.getEntityManager();
 
   if(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS){
-    move_speed *= 4.0f;
+    move_speed *= 2.0f;
   }
 
   glm::vec3 move(0.0f);
@@ -124,7 +129,7 @@ void InputSystem::keyCallback(GLFWwindow* window, int key, int scancode, int act
   }
 
   // FIXME figure out why this looks bad
-  /*if(key == GLFW_KEY_F1){
+  if(key == GLFW_KEY_F1){
 
     float current_time = glfwGetTime();
     if(current_time - self->f1_delay < 0.4f){
@@ -140,7 +145,7 @@ void InputSystem::keyCallback(GLFWwindow* window, int key, int scancode, int act
       self->makeFullScreen();
     }
     
-  }*/
+  }
 }
 
 void InputSystem::framebufferSizeCallback(GLFWwindow* window, int width, int height){

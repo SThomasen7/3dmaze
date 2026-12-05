@@ -14,6 +14,9 @@ void WindowManager::init(){
     LOG(LL::Error, "Failed to initialize GLFW.");
     throw std::runtime_error("Failed to intialize GLFW.");
   }
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
   window = glfwCreateWindow(1280, 720, "ImGui OpenGL Example", nullptr, nullptr);
   if (!window) {
@@ -22,9 +25,11 @@ void WindowManager::init(){
   }
 
   bufferResize(1280, 720);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+  int windowed_x = 100;
+  int windowed_y = 100;
+  int windowed_width = 1280;
+  int windowed_height = 720;
+
   //glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
   // Make the OpenGL context current
@@ -73,9 +78,6 @@ void WindowManager::pollEvents(ApplicationSettings& settings){
     settings.should_close = true;
   }
 
-  ImGui_ImplOpenGL3_NewFrame();
-  ImGui_ImplGlfw_NewFrame();
-  ImGui::NewFrame();
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
   glViewport(0, 0, buffer_width, buffer_height);
 }
@@ -85,12 +87,16 @@ void WindowManager::renderWidgets(){
 }
 
 void WindowManager::preRender(){
+  ImGui_ImplOpenGL3_NewFrame();
+  ImGui_ImplGlfw_NewFrame();
+  ImGui::NewFrame();
   ImGui::Render();
 }
 
 void WindowManager::postRender(){
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
   // Swap buffers
+  glFinish(); // Fixme remove
   glfwSwapBuffers(window);
 }
 
@@ -106,17 +112,35 @@ GLFWwindow* WindowManager::getWindow(){
 
 void WindowManager::makeFullScreen(){
   LOG(LL::Verbose, "Making full screen...");
+  glfwGetWindowPos(window, &windowed_x, &windowed_y);
+  glfwGetWindowSize(window, &windowed_width, &windowed_height);
+
   GLFWmonitor* monitor = glfwGetPrimaryMonitor();
   const GLFWvidmode* mode = glfwGetVideoMode(monitor);
-  glfwSetWindowMonitor(window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
-  glfwSwapInterval(1);
+  glfwSetWindowMonitor(
+      window,
+      monitor,
+      0, 0,
+      mode->width,
+      mode->height,
+      mode->refreshRate
+  );
+  bufferResize(mode->width, mode->height);
+
 }
 
 void WindowManager::makeWindowed(){
   LOG(LL::Verbose, "Making windowed..");
-  glfwSetWindowMonitor(window, NULL, buffer_width/2, buffer_height/2, 
-      buffer_width, buffer_height, GLFW_DONT_CARE);
-  glfwSwapInterval(1);
+  glfwSetWindowMonitor(
+      window,
+      nullptr,
+      windowed_x,
+      windowed_y,
+      windowed_width,
+      windowed_height,
+      GLFW_DONT_CARE
+  );
+  bufferResize(windowed_width, windowed_height);
 }
 
 

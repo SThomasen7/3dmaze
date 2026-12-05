@@ -64,9 +64,11 @@ void RenderSystem::process(Scene& scene, float dt){
   glm::mat4 view(1.0f);
 
   if(camera_component.projection_type == CameraProjection::Perspective){
+  float aspect_ratio = static_cast<float>(camera_component.buffer_x) /
+                       static_cast<float>(camera_component.buffer_y);
     projection = glm::perspective(
         glm::radians(camera_component.fov), 
-        camera_component.buffer_x/camera_component.buffer_y,
+        aspect_ratio,
         camera_component.z_near, camera_component.z_far
     );
   }
